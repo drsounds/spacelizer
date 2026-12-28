@@ -120,7 +120,7 @@ jobs:
         shell: pwsh
         env:
           GALLIUM_DRIVER: llvmpipe
-        run: native/tests/menus.ps1 app\Spacelizer.exe
+        run: native/tests/menus.ps1 app\Spacelizer.exe --no-io
 
       - name: Open every menu of the plugin in a host
         if: ${{ !cancelled() }}

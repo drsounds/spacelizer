@@ -3,7 +3,8 @@
 param([Parameter(Mandatory)][string]$Program, [string[]]$Arguments = @(), [string]$Pictures = "menus")
 
 $ErrorActionPreference = "Stop"
-Add-Type -ReferencedAssemblies System.Drawing.Common, System.Drawing.Primitives, System.Windows.Forms -TypeDefinition @"
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
