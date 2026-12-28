@@ -390,6 +390,34 @@ TEST("all notes off ends everything at once", {
   CHECK(host.sent.back().kind == 0xB && host.sent.back().data1 == 123);
 })
 
+TEST("grains come as fast as those of sound", {
+  const auto play = [](auto change) {
+    Host host;
+    host.settings = plain();
+    host.settings.length = 1;
+    host.transport.playing = true;
+    change(host.settings);
+    host.hold({60, 64, 67}, 0, 3.999);
+    host.run(5);
+    CHECK(host.tidy());
+    return host.grains();
+  };
+  // At 120 beats a minute, for four seconds.
+  CHECK(play([](Settings& s) { s.rate = Rate::Over128; }).size() == 256);
+  CHECK(play([](Settings& s) { s.rate = Rate::Over256; }).size() == 512);
+  const auto fastest = play([](Settings& s) { s.rate = Rate::Over512; });
+  CHECK(fastest.size() == 1024);
+  for (size_t i = 0; i < fastest.size(); i++) CHECK_NEAR(fastest[i].time, i / 256.0, 0.0001);
+  CHECK_NEAR(static_cast<double>(play([](Settings& s) { s.density = 500; }).size()), 2000, 2);
+  // Bursts that are spread out wait in line. Only those due after the end are lost, about 3500 of 16000.
+  const auto bursts = play([](Settings& s) {
+    s.density = 500;
+    s.burst = 8;
+    s.burstSpread = 2000;
+  });
+  CHECK(bursts.size() > 12000);
+})
+
 TEST("a flood of notes is no trouble", {
   Host host;
   host.settings.density = 100;

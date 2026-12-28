@@ -12,6 +12,8 @@ namespace {
 constexpr float kCorner = 10;
 /** Seconds from one side of the stage to the other. */
 constexpr double kSpan = 8;
+/** Grains drawn at a time. Thousands would only be slower to draw, not to tell apart. */
+constexpr size_t kMostDrawn = 1500;
 
 void drawCard(IGraphics& g, const IRECT& bounds, const char* title) {
   g.FillRoundRect(kPanel, bounds, kCorner);
@@ -36,6 +38,7 @@ void StageControl::collect(Clock::time_point now) {
     return std::chrono::duration<double>(now - seen.time).count() - seen.grain.length / 1000.0 > kSpan;
   };
   mSeen.erase(std::remove_if(mSeen.begin(), mSeen.end(), gone), mSeen.end());
+  while (mSeen.size() > kMostDrawn) mSeen.pop_front();
 }
 
 int StageControl::noteAt(float y) const {
