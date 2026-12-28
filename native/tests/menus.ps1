@@ -82,7 +82,7 @@ function Read-Value($x, $y) {
 }
 
 try {
-  if (-not (Wait-For { ($script:plugin = [Desk]::Find($started.Id, "IPlugWndClass")) -ne [IntPtr]::Zero } 20)) { throw "The plugin's window never came" }
+  if (-not (Wait-For { ($script:plugin = [Desk]::Find($started.Id, "IPlugWndClass")) -ne [IntPtr]::Zero } 20)) { throw "The plugin's window never came. Exited: $($started.HasExited)" }
   Start-Sleep 2
   $top = [Desk]::GetAncestor($plugin, 2)
   [Desk]::SetForegroundWindow($top) | Out-Null
@@ -120,6 +120,9 @@ try {
   }
   Say ($results -join "; ")
   Save-Picture "end"
+} catch {
+  Say "stopped: $_ $($_.ScriptStackTrace -replace "`n", " | ")"
+  throw
 } finally {
   if (-not $started.HasExited) { $started.Kill() }
 }
