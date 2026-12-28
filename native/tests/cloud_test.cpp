@@ -380,6 +380,32 @@ TEST("channels are kept apart, and a change of channel leaves nothing hanging", 
   CHECK(host.sent.back().kind == 8 && host.sent.back().channel == 9);
 })
 
+TEST("all channels get the same grains, and are all let go of", {
+  Host host;
+  host.settings = plain();
+  host.settings.outputChannel = -1;
+  host.settings.length = 500;
+  host.hold({60, 64, 67}, 0, 100);
+  host.at(1, 0xE0, 0, 80);
+  host.run(2);
+  // Then only one of them, while grains sound.
+  host.settings.outputChannel = 4;
+  host.run(2.01);
+  std::vector<std::vector<int>> played(16);
+  std::vector<std::set<int>> on(16);
+  std::vector<int> bends(16);
+  for (const auto& s : host.sent) {
+    if (s.kind == 0xE) bends[s.channel]++;
+    if (s.kind == 9 && s.time < 2) played[s.channel].push_back(s.data1 * 128 + s.data2);
+    if (s.kind == 9) CHECK(on[s.channel].insert(s.data1).second);
+    if (s.kind == 8) CHECK(on[s.channel].erase(s.data1) == 1);
+  }
+  for (int channel = 0; channel < 16; channel++) {
+    CHECK(played[channel].size() == 20 && played[channel] == played[0] && bends[channel] == 1);
+    CHECK(channel == 4 || on[channel].empty());
+  }
+})
+
 TEST("all notes off ends everything at once", {
   Host host;
   host.settings.density = 20;

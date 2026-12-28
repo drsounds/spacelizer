@@ -130,7 +130,7 @@ void Cloud::handle(const MidiEvent& e, MidiSink& out) {
   if (ends) stop(out, offset());
   // Pressure on one key means nothing to grains of other notes.
   if (kind == 0xA || kind == 0xF || (!mSettings.controllers && !ends)) return;
-  out.send({offset(), static_cast<uint8_t>(kind << 4 | mSettings.outputChannel), e.data1, e.data2});
+  sendOn(out, mSettings.outputChannel, {offset(), static_cast<uint8_t>(kind << 4), e.data1, e.data2});
 }
 
 void Cloud::press(int note, int velocity) {
@@ -170,7 +170,7 @@ void Cloud::letGoOfHeld() {
 void Cloud::stop(MidiSink& out, int at) {
   for (int note = 0; note < 128 && mVoices > 0; note++) {
     if (mEnds[note] == kNever) continue;
-    out.send({at, static_cast<uint8_t>(0x80 | mVoiceChannel), static_cast<uint8_t>(note), 0});
+    sendOn(out, mVoiceChannel, {at, 0x80, static_cast<uint8_t>(note), 0});
     mEnds[note] = kNever;
     mVoices--;
   }
@@ -304,7 +304,7 @@ void Cloud::play(MidiSink& out) {
   mVoices++;
   mLast = note;
   const uint8_t loud = static_cast<uint8_t>(std::min(strength, 127));
-  out.send({offset(), static_cast<uint8_t>(0x90 | mVoiceChannel), static_cast<uint8_t>(note), loud});
+  sendOn(out, mVoiceChannel, {offset(), 0x90, static_cast<uint8_t>(note), loud});
   mDisplay.add({note, loud, static_cast<int>(length)});
 }
 
@@ -312,7 +312,7 @@ void Cloud::endVoice(int note, MidiSink& out) {
   if (mEnds[note] == kNever) return;
   mEnds[note] = kNever;
   mVoices--;
-  out.send({offset(), static_cast<uint8_t>(0x80 | mVoiceChannel), static_cast<uint8_t>(note), 0});
+  sendOn(out, mVoiceChannel, {offset(), 0x80, static_cast<uint8_t>(note), 0});
 }
 
 void Cloud::show() {

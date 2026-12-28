@@ -54,7 +54,7 @@ struct Settings {
   int seed = 0;
 
   // MIDI
-  /** 0..15 */
+  /** 0..15, or -1 for all. */
   int outputChannel = 0;
   /** 0..15, or -1 for all. */
   int inputChannel = -1;

@@ -89,7 +89,8 @@ void defineParams(IPluginBase& plugin) {
   plugin.GetParam(kSeed)->SetDisplayText(0, "off");
 
   group = "MIDI";
-  whole(kOutputChannel, "Output channel", s.outputChannel + 1, 1, 16);
+  whole(kOutputChannel, "Output channel", s.outputChannel + 1, 0, 16);
+  plugin.GetParam(kOutputChannel)->SetDisplayText(0, "all");
   whole(kInputChannel, "Input channel", s.inputChannel + 1, 0, 16);
   plugin.GetParam(kInputChannel)->SetDisplayText(0, "all");
   toggle(kControllers, "Pass controllers on", s.controllers);
@@ -124,7 +125,7 @@ const char* helpFor(int param) {
     case kVelocityScatter: return "Makes some grains softer than the rest.";
     case kLatch: return "The chord goes on after you let go, until you play another. It ends when the host stops.";
     case kSeed: return "Off: a new cloud each time. Any number: the same cloud each time that place in the song is played. Try some numbers and keep the best.";
-    case kOutputChannel: return "The MIDI channel all grains are sent on.";
+    case kOutputChannel: return "The MIDI channel all grains are sent on. 0 sends each on all 16, for several instruments at once. One that listens to all channels itself would play each grain 16 times, so give it a single channel.";
     case kInputChannel: return "The MIDI channel that is listened to.";
     case kControllers: return "Sends pitch bend, mod wheel and other controllers on, to the output channel. The sustain pedal holds the chord instead.";
     default: return "";
