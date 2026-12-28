@@ -19,7 +19,6 @@ public static class Desk {
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr window, out Rect rect);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr window, ref Point point);
-  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(Point point);
   [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr window, uint which);
@@ -53,7 +52,6 @@ function Wait-For($what, $seconds = 5) {
   for ($end = (Get-Date).AddSeconds($seconds); (Get-Date) -lt $end; Start-Sleep -Milliseconds 50) { if (& $what) { return $true } }
   return $false
 }
-function Find-Menu { [Desk]::Find($started.Id, "#32768") }
 # Places are those of the interface before it is scaled.
 function Get-Place($x, $y) {
   $rect = New-Object Desk+Rect; $corner = New-Object Desk+Point
@@ -93,31 +91,24 @@ try {
   Say "window $($size.R) x $($size.B) at $($at[0]), $($at[1]); in front: $([Desk]::GetForegroundWindow() -eq $top); on top there: $([Desk]::ClassOf([Desk]::WindowFromPoint($middle)))"
   Save-Picture "start"
 
-  # Tab, name, and where the menu is
+  # Tab, name, and where the value is. The preset comes last, because it changes the others.
   $menus = @(
-    @(0, "preset", 660, 33), @(791, "rate", 990, 83),
-    @(877, "chord", 990, 83), @(877, "interval", 990, 114), @(877, "next note", 990, 269), @(877, "fit", 990, 300),
-    @(877, "key", 990, 331), @(877, "scale", 990, 362))
+    @(791, "rate", 990, 83), @(877, "chord", 990, 83), @(0, "interval", 990, 114), @(0, "next note", 990, 269),
+    @(0, "fit", 990, 300), @(0, "key", 990, 331), @(0, "scale", 990, 362), @(0, "preset", 610, 33))
   $results = foreach ($menu in $menus) {
     $tab, $what, $x, $y = $menu
     if ($tab) { Press-At $tab 33; Start-Sleep -Milliseconds 300 }
     $before = Read-Value $x $y
     Press-At $x $y
-    $opened = Wait-For { (Find-Menu) -ne [IntPtr]::Zero } 3
-    Start-Sleep -Milliseconds 600
-    $stayed = (Find-Menu) -ne [IntPtr]::Zero
+    Start-Sleep -Milliseconds 500
     Save-Picture $what.Replace(" ", "-")
-    $chosen = $false
-    if ($stayed) {
-      # The last item is never the one from the start.
-      $rect = New-Object Desk+Rect; [Desk]::GetWindowRect((Find-Menu), [ref]$rect) | Out-Null
-      Press (($rect.L + $rect.R) / 2) ($rect.B - 14)
-      $closed = Wait-For { (Find-Menu) -eq [IntPtr]::Zero } 3
-      Start-Sleep -Milliseconds 300
-      $chosen = $closed -and (Read-Value $x $y) -ne $before
-    }
+    # The menu is drawn in the plugin's own window. None starts out on its third item.
+    $foreign = [Desk]::Find($started.Id, "#32768") -ne [IntPtr]::Zero
+    Press-At ($x - 30) ($y + 77)
+    Start-Sleep -Milliseconds 400
+    $chosen = -not $foreign -and (Read-Value $x $y) -ne $before
     if (-not $chosen) { $failed += $what }
-    "${what}: opened $opened, stayed $stayed, chosen $chosen"
+    "${what}: $(if ($foreign) { "a system menu" } elseif ($chosen) { "works" } else { "nothing chosen" })"
   }
   Say ($results -join "; ")
   Save-Picture "end"

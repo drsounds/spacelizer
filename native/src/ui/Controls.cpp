@@ -90,7 +90,7 @@ void PickControl::Draw(IGraphics& g) {
   std::string name = mOptions.empty() ? mNone : mOptions.front().name;
   for (const Option& option : mOptions)
     if (option.id == id) name = option.name;
-  drawChoice(g, mRECT.GetFromRight(mRECT.W() * 0.68f).GetVPadded(-3), name.c_str());
+  drawChoice(g, valueBounds(), name.c_str());
 }
 
 void PickControl::OnMouseDown(float, float, const IMouseMod&) {
@@ -104,7 +104,7 @@ void PickControl::OnMouseDown(float, float, const IMouseMod&) {
     mMenu.AddItem(mOptions[i].name.c_str(), -1, chosen ? IPopupMenu::Item::kChecked : IPopupMenu::Item::kNoFlags);
   }
   if (mOptions.empty()) mMenu.AddItem(mNone.c_str(), -1, IPopupMenu::Item::kDisabled);
-  GetUI()->CreatePopupMenu(*this, mMenu, mRECT);
+  GetUI()->CreatePopupMenu(*this, mMenu, valueBounds());
   SetDirty(false);
 }
 
