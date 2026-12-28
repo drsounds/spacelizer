@@ -65,7 +65,8 @@ Grains only play the notes you hold, plus what you add to them:
 - **Repeatable**: with a number, the same place in the song sounds the same each time, also when it is
   rendered. Another number is another cloud.
 
-All grains go to the **Output channel** under **MIDI**. **Settings** are dragged, or typed after a click. A
+All grains go to the **Output channel** under **MIDI**: 1 to 16, or 0 for all of them. Use all for several
+instruments that listen to a channel each. One that listens to every channel would play each grain 16 times. **Settings** are dragged, or typed after a click. A
 right click puts one back. The host can automate all of them.
 
 ## Building

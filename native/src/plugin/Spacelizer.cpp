@@ -123,8 +123,7 @@ void Spacelizer::ProcessMidiMsg(const IMidiMsg& msg) {
   const bool on = status == IMidiMsg::kNoteOn && msg.mData2 > 0;
   const bool off = status == IMidiMsg::kNoteOff || (status == IMidiMsg::kNoteOn && !on);
   const auto passOn = [&] {
-    const int channel = GetParam(kOutputChannel)->Int() - 1;
-    mOutput.send({msg.mOffset, static_cast<uint8_t>((msg.mStatus & 0xF0) | channel), msg.mData1, msg.mData2});
+    sendOn(mOutput, GetParam(kOutputChannel)->Int() - 1, {msg.mOffset, msg.mStatus, msg.mData1, msg.mData2});
   };
 
   // Bypassed, the synthesizer plays what the host does.

@@ -2,8 +2,8 @@
 
 #define PLUG_NAME "Spacelizer"
 #define PLUG_MFR "drsounds"
-#define PLUG_VERSION_HEX 0x00000200
-#define PLUG_VERSION_STR "0.2.0"
+#define PLUG_VERSION_HEX 0x00000300
+#define PLUG_VERSION_STR "0.3.0"
 #define PLUG_UNIQUE_ID 'SpLz'
 #define PLUG_MFR_ID 'DrSo'
 #define PLUG_URL_STR "https://github.com/drsounds/spacelizer"
