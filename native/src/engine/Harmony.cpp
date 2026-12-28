@@ -63,7 +63,10 @@ double beatsOf(Rate rate) {
     case Rate::Sixteenth: return 0.25;
     case Rate::SixteenthTriplet: return 0.5 / 3;
     case Rate::ThirtySecond: return 0.125;
-    case Rate::SixtyFourth: return 0.0625;
+    case Rate::SixtyFourth: return 4.0 / 64;
+    case Rate::Over128: return 4.0 / 128;
+    case Rate::Over256: return 4.0 / 256;
+    case Rate::Over512: return 4.0 / 512;
     default: return 0;
   }
 }

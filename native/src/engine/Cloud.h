@@ -82,7 +82,7 @@ private:
     bool sounds() const { return down || held; }
   };
   static constexpr int64_t kNever = INT64_MAX;
-  static constexpr int kWaiting = 256, kInput = 512;
+  static constexpr int kWaiting = 8192, kInput = 512;
 
   void handle(const MidiEvent& e, MidiSink& out);
   void press(int note, int velocity);
@@ -129,7 +129,7 @@ private:
   double mStep = 0, mStepBeat = 0;
   bool mFirstStep = false;
 
-  /** When grains are due that a step has already made. */
+  /** When grains are due that a step has already made: a heap, the first one in front. */
   std::array<int64_t, kWaiting> mWaiting;
   int mWaits = 0;
 

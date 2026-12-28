@@ -49,13 +49,13 @@ void defineParams(IPluginBase& plugin) {
 
   group = "Grains";
   choice(kRate, "Rate", s.rate,
-         {"free", "1/1", "1/2", "1/4", "1/4 triplet", "1/8", "1/8 triplet", "1/16", "1/16 triplet", "1/32", "1/64"});
-  plugin.GetParam(kDensity)->InitDouble("Density", s.density, 0.1, 100, 0.1, "/s", 0, group, IParam::ShapePowCurve(3));
+         {"free", "1/1", "1/2", "1/4", "1/4 triplet", "1/8", "1/8 triplet", "1/16", "1/16 triplet", "1/32", "1/64", "1/128", "1/256", "1/512"});
+  plugin.GetParam(kDensity)->InitDouble("Density", s.density, 0.1, 500, 0.1, "/s", 0, group, IParam::ShapePowCurve(4));
   percent(kTimeScatter, "Time scatter", s.timeScatter);
   percent(kChance, "Chance", s.chance);
   whole(kBurst, "Grains at a time", s.burst, 1, 8);
   time(kBurstSpread, "Spread over", s.burstSpread, 0, 2000);
-  time(kLength, "Grain length", s.length, 5, 15000);
+  time(kLength, "Grain length", s.length, 1, 15000);
   percent(kLengthScatter, "Length scatter", s.lengthScatter);
   whole(kVoices, "Most at once", s.voices, 1, 64);
 
@@ -98,7 +98,7 @@ void defineParams(IPluginBase& plugin) {
 const char* helpFor(int param) {
   switch (param) {
     case kRate: return "Free: as many grains a second as Density says. Otherwise one step for each beat, or part of a beat, of the host.";
-    case kDensity: return "Grains a second, when Rate is free. A few make an ambient bed, twenty or more a texture.";
+    case kDensity: return "Grains a second, when Rate is free. A few make an ambient bed, a hundred or more melt together like grains of sound.";
     case kTimeScatter: return "How far a grain may stray from its step. At 0 % they come evenly, like an arpeggiator.";
     case kChance: return "How many of the grains are played. The rest are silence.";
     case kBurst: return "How many grains each step throws out.";
@@ -195,6 +195,12 @@ const std::vector<Preset>& presets() {
       {"Dust",
        {{kDensity, 45}, {kTimeScatter, 100}, {kChance, 70}, {kLength, 45}, {kLengthScatter, 60}, {kOctavesDown, 1}, {kOctavesUp, 2},
         {kOctaveSpread, 100}, {kChoice, kAny}, {kVelocityScatter, 90}, {kVoices, 16}, {kAttack, 800}, {kRelease, 1500}}},
+      {"Granular mist",
+       {{kRate, static_cast<int>(Rate::Over256)}, {kTimeScatter, 100}, {kLength, 40}, {kLengthScatter, 70}, {kOctavesUp, 2},
+        {kOctaveSpread, 60}, {kChoice, kAny}, {kVelocityScatter, 80}, {kVoices, 24}, {kAttack, 2500}, {kRelease, 5000}}},
+      {"Granular freeze",
+       {{kRate, static_cast<int>(Rate::Over512)}, {kTimeScatter, 60}, {kLength, 20}, {kLengthScatter, 40}, {kOctavesUp, 1},
+        {kOctaveSpread, 25}, {kIntervalChance, 5}, {kChoice, kAny}, {kVelocityScatter, 60}, {kVoices, 16}, {kAttack, 1500}, {kRelease, 3500}}},
       {"Pulsing fog",
        {{kRate, static_cast<int>(Rate::Eighth)}, {kTimeScatter, 12}, {kBurst, 2}, {kBurstSpread, 60}, {kLength, 700}, {kOctavesUp, 1},
         {kVelocityScatter, 60}, {kAttack, 1000}, {kRelease, 3000}}},

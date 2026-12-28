@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <functional>
 
 namespace spacelizer {
 
@@ -14,7 +15,7 @@ constexpr double kTogether = 60;
 constexpr double kFirstLevel = 0.2;
 /** Beats that a note may come after a step and still be on it: positions are rounded to samples. */
 constexpr double kSlack = 1e-3;
-constexpr double kShortest = 5;
+constexpr double kShortest = 1;
 
 }  // namespace
 
@@ -70,7 +71,7 @@ void Cloud::process(int frames, double sampleRate, const Settings& settings, con
     if (mVoices > 0) next = std::min(next, *std::min_element(mEnds.begin(), mEnds.end()));
     if (mActive) {
       next = std::min(next, static_cast<int64_t>(std::ceil(mStep - 1e-3)));
-      if (mWaits > 0) next = std::min(next, *std::min_element(mWaiting.begin(), mWaiting.begin() + mWaits));
+      if (mWaits > 0) next = std::min(next, mWaiting[0]);
     }
     advance(std::max(next, mNow));
     if (mNow >= end) break;
@@ -80,12 +81,8 @@ void Cloud::process(int frames, double sampleRate, const Settings& settings, con
     while (input < mInputs && mBlock + mInput[input].offset <= mNow) handle(mInput[input++], out);
     if (!mActive) continue;
     if (mStep - 1e-3 <= static_cast<double>(mNow)) step();
-    for (int i = 0; i < mWaits;) {
-      if (mWaiting[i] > mNow) {
-        i++;
-        continue;
-      }
-      mWaiting[i] = mWaiting[--mWaits];
+    while (mWaits > 0 && mWaiting[0] <= mNow) {
+      std::pop_heap(mWaiting.begin(), mWaiting.begin() + mWaits--, std::greater<>());
       play(out);
     }
   }
@@ -224,6 +221,7 @@ void Cloud::step() {
     const double wait = (atOnce ? 0 : late * length * mSettings.timeScatter / 100) +
                         (i == 0 ? 0 : spread * mSettings.burstSpread * mSampleRate / 1000);
     mWaiting[mWaits++] = mNow + static_cast<int64_t>(wait);
+    std::push_heap(mWaiting.begin(), mWaiting.begin() + mWaits, std::greater<>());
   }
   mFirstStep = false;
   mStepBeat += beatsOf(mSettings.rate);

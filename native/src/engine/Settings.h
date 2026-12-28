@@ -3,7 +3,7 @@
 namespace spacelizer {
 
 /** When grains come: so many a second, or in steps of the host's beat. */
-enum class Rate { Free, Bar, Half, Quarter, QuarterTriplet, Eighth, EighthTriplet, Sixteenth, SixteenthTriplet, ThirtySecond, SixtyFourth, Count };
+enum class Rate { Free, Bar, Half, Quarter, QuarterTriplet, Eighth, EighthTriplet, Sixteenth, SixteenthTriplet, ThirtySecond, SixtyFourth, Over128, Over256, Over512, Count };
 
 /** Notes that are added to each held one. */
 enum class Chord { AsPlayed, Fifth, Major, Minor, Sus2, Sus4, Diminished, Augmented, Major6, Minor6, Dominant7, Major7, Minor7, Major9, Minor9, Count };

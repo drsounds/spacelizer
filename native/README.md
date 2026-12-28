@@ -36,7 +36,9 @@ rendering.
 
 An arpeggiator plays a pattern. Here every note is thrown, and you set how far.
 
-- **Rate** is free, with **Density** in grains a second, or follows the host's beat.
+- **Rate** is free, with **Density** in grains a second, or follows the host's beat, from a
+  whole bar down to 1/512: 256 grains a second at 120 BPM, where they melt into one granular sound.
+  For that, use a synthesizer with a short attack and release, and a short **Grain length**.
 - **Time scatter** is how far a grain may stray from its step. At 0 % they are even, like an arpeggiator.
 - **Chance** leaves some out. **Grains at a time** throws several, **Spread over** a time.
 - **Grain length** and **Length scatter**: longer than the time between them and grains overlap into a
