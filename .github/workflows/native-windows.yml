@@ -56,7 +56,7 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch v3.8.1_build_84 --recurse-submodules --shallow-submodules https://github.com/steinbergmedia/vst3sdk.git validator-sdk
           cmake -S validator-sdk -B validator-build -A x64 -DSMTG_ENABLE_VSTGUI_SUPPORT=OFF -DSMTG_ENABLE_VST3_PLUGIN_EXAMPLES=OFF -DSMTG_CREATE_PLUGIN_LINK=OFF
-          cmake --build validator-build --config Release --target validator --parallel
+          cmake --build validator-build --config Release --target validator editorhost --parallel
 
       - name: Validate the VST 3 plugin
         run: |
@@ -115,6 +115,29 @@ jobs:
           for ($x = 0; $x -lt $picture.Width; $x += 7) { for ($y = 0; $y -lt $picture.Height; $y += 7) { $colours[$picture.GetPixel($x, $y).ToArgb()] = 1 } }
           "$($picture.Width) x $($picture.Height), $($colours.Count) colours"
           if ($colours.Count -lt 50) { throw "The window is empty" }
+
+      - name: Open every menu of the app
+        shell: pwsh
+        env:
+          GALLIUM_DRIVER: llvmpipe
+        run: native/tests/menus.ps1 app\Spacelizer.exe
+
+      - name: Open every menu of the plugin in a host
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        env:
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          $editorhost = (Get-ChildItem validator-build -Recurse -Filter editorhost.exe | Select-Object -First 1).FullName
+          Copy-Item $editorhost app
+          native/tests/menus.ps1 app\editorhost.exe "$PWD\stage\Spacelizer.vst3"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: menus
+          path: menus
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v7
         with:
