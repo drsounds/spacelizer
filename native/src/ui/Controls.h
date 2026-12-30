@@ -45,6 +45,8 @@ public:
   bool IsDirty() override;
 
 private:
+  IRECT valueBounds() const { return mRECT.GetFromRight(mRECT.W() * 0.68f).GetVPadded(-3); }
+
   std::string mLabel, mNone, mShown;
   std::function<std::vector<Option>()> mList;
   std::function<std::string()> mChosen;

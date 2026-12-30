@@ -7,6 +7,7 @@
 #include "../midi/MidiDevices.h"
 #include "../plugin/Spacelizer.h"
 #include "Controls.h"
+#include "IPopupMenuControl.h"
 #include "Stage.h"
 
 namespace spacelizer {
@@ -82,6 +83,18 @@ void layOutEditor(IGraphics& graphics, Spacelizer& plugin) {
   g->LoadFont(kSemiBold, FONT_SEMIBOLD_FN);
   g->EnableMouseOver(true);
   g->AttachCornerResizer(EUIResizerMode::Scale, false, faded(kCream, 0.25), faded(kCream, 0.6), kPitchColor);
+
+  // Menus are drawn in the window itself: some hosts don't let a plugin open the system's.
+  g->AttachPopupMenuControl(letters(16, kCream));
+  if (IPopupMenuControl* menu = g->GetPopupMenuControl()) {
+    menu->SetPanelColor(IColor(255, 38, 24, 58));
+    menu->SetPanelBorderColor(faded(kCream, 0.25));
+    menu->SetCellBackgroundColor(kPitchColor);
+    menu->SetItemMouseoverColor(kNight);
+    menu->SetItemColor(kCream);
+    menu->SetDisabledItemColor(faded(kCream, 0.45));
+    menu->SetSeparatorColor(faded(kCream, 0.2));
+  }
 
   const IRECT bounds = g->GetBounds();
   g->AttachPanelBackground(kNight);
